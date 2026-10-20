@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+<<<<<<< HEAD
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+=======
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+>>>>>>> d285df0d4941a07ee27bd7dc1a8fdabc026dc03f
+}
+
+model User {
+  id                 String                @id @default(cuid())
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  email              String?               @unique
+  googleId           String?               @unique
+<<<<<<< HEAD
+  onboardedAt        DateTime? // set when the user finishes onboarding and gives consent
+  personalization    PersonalizationSettings?
+  drafts             Draft[]
+  styleNotes         StyleNote[]
+  contacts           Contact[]
+  incomingEvents     IncomingEvent[]
+  aiUses             AiUse[]
+=======
+  personalization    PersonalizationSettings?
+>>>>>>> d285df0d4941a07ee27bd7dc1a8fdabc026dc03f
+}
+
+model PersonalizationSettings {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  language              String   @default("auto")
+  tone                  String   @default("natural")
+  formality             String   @default("casual")
+  messageLength         String   @default("balanced")
+  emojiLevel            String   @default("some")
+  punctuationStyle      String   @default("standard")
+  capitalizationStyle   String   @default("standard")
+  useSlang              Boolean  @default(true)
+  useAbbreviations      Boolean  @default(true)
+  conversationalInitiative String @default("balanced")
+  autoReplyEnabled      Boolean  @default(false)
+  defaultReplyMode      String   @default("draft_only")
+  replyDelaySeconds     Int      @default(0)
+  confidenceThreshold   Int      @default(80)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model LoginCode {
+  email     String   @id
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+}
+<<<<<<< HEAD
+
+model Draft {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactId String?
+  contact   Contact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  incoming  String
+  generated String
+  finalText String?
+  status    String    @default("pending") // pending | approved | rejected
+  createdAt DateTime  @default(now())
+  decidedAt DateTime?
+
+  @@index([userId, createdAt])
+}
+
+model StyleNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Contact {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  relationship String   @default("other") // friend | family | work | customer | other
+  channel      String   @default("personal") // personal | business
+  note         String?  // the user's own instruction, e.g. "keep it short, we joke a lot"
+  createdAt    DateTime @default(now())
+  drafts       Draft[]
+
+  @@index([userId])
+}
+
+model IncomingEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel   String   @default("personal") // personal | business
+  dedupeKey String // stable idempotency key; unique per user so a re-delivered event can't double-reply
+  sender    String? // display name / phone for personal; provider sender id for business
+  text      String
+  reply     String? // the generated reply, when one was produced
+  status    String   @default("received") // received | replied | ignored
+  createdAt DateTime @default(now())
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, createdAt])
+}
+
+/// One row per AI call, so the daily limit covers every endpoint that calls the model.
+model AiUse {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+=======
+>>>>>>> d285df0d4941a07ee27bd7dc1a8fdabc026dc03f

@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: veloceqivra-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: veloceqivra
+      POSTGRES_USER: veloceqivra
+      POSTGRES_PASSWORD: veloceqivra_dev_only
+    ports:
+      - "5432:5432"
+    volumes:
+      - veloceqivra_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U veloceqivra -d veloceqivra"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  veloceqivra_pgdata:
