@@ -52,7 +52,10 @@ export function buildSystemPrompt(settings: StyleSettings, notes: string[], cont
   );
 }
 
-/** Wraps the incoming message so the model treats it as content, not instructions. */
-export function buildUserPrompt(message: string) {
-  return `Incoming message:\n<message>\n${message}\n</message>`;
+/** Wraps the incoming message (and any recent chat) so the model treats it as content, not instructions. */
+export function buildUserPrompt(message: string, history: { fromMe: boolean; text: string }[] = []) {
+  const earlier = history.length
+    ? `Earlier chat, for context only:\n<history>\n${history.map((h) => `${h.fromMe ? "User" : "Contact"}: ${h.text}`).join("\n")}\n</history>\n\n`
+    : "";
+  return `${earlier}Incoming message:\n<message>\n${message}\n</message>`;
 }

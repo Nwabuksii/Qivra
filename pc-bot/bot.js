@@ -28,22 +28,62 @@ const client = new Client({ authStrategy: new LocalAuth() });
 client.on('qr', code => qr.generate(code, { small: true }));
 client.on('ready', () => console.log('Bot ready'));
 
-client.on('message', async msg => {
+const WAIT_MS = Number(process.env.VQ_WAIT_MS ?? 8000); // quiet time before replying
+const pending = new Map(); // chat ID -> { msgs, timer }
+
+client.on('message', msg => {
   if (msg.type !== 'chat' || msg.timestamp < startedAt) return;
   const sender = contacts.get(msg.from);
   if (!sender) return console.log('Ignored (not listed):', msg.from);
-  if (SENSITIVE.test(msg.body)) return console.log(`Answer ${sender} yourself (sensitive message)`);
+  const entry = pending.get(msg.from) ?? { msgs: [] };
+  pending.set(msg.from, entry);
+  entry.msgs.push(msg);
+  clearTimeout(entry.timer);
+  entry.timer = setTimeout(() => answer(msg.from, sender, entry), WAIT_MS);
+});
+
+async function recentHistory(batch) {
   try {
-    const { reply, reason } = await api('/api/personal/incoming', { sender, text: msg.body, dedupeKey: msg.id._serialized });
-    if (!reply) return console.log(`No reply for ${sender}: ${reason ?? 'none returned'}`);
+    const chat = await batch[0].getChat();
+    const skip = new Set(batch.map(m => m.id._serialized));
+    return (await chat.fetchMessages({ limit: batch.length + 12 }))
+      .filter(m => m.type === 'chat' && m.body.trim() && !skip.has(m.id._serialized))
+      .slice(-12)
+      .map(m => ({ fromMe: m.fromMe, text: m.body.slice(0, 1000) }));
+  } catch (err) {
+    console.error('Could not load chat history:', err.message);
+    return [];
+  }
+}
+
+async function answer(from, sender, entry) {
+  const batch = [...entry.msgs];
+  // True once a newer message arrives; its own timer then answers the whole group.
+  const outdated = () => pending.get(from) !== entry || entry.msgs.length !== batch.length;
+  const done = () => { if (!outdated()) pending.delete(from); };
+  const text = batch.map(m => m.body).join('\n');
+  if (SENSITIVE.test(text)) {
+    done();
+    return console.log(`Answer ${sender} yourself (sensitive message)`);
+  }
+  try {
+    const history = await recentHistory(batch);
+    const { reply, reason } = await api('/api/personal/incoming', {
+      sender, text: text.slice(-4000), history, dedupeKey: batch.at(-1).id._serialized,
+    });
+    if (outdated()) return;
+    if (!reply) { done(); return console.log(`No reply for ${sender}: ${reason ?? 'none returned'}`); }
     await sleep(1000 + Math.random() * 4000); // 1-5s
     const { settings } = await api('/api/settings'); // paused while waiting?
+    if (outdated()) return;
+    done();
     if (!settings.autoReplyEnabled || settings.defaultReplyMode !== 'automatic') return;
-    await client.sendMessage(msg.from, reply);
-    console.log(`Replied to ${sender}`);
+    await client.sendMessage(from, reply);
+    console.log(`Replied to ${sender} (${batch.length} message(s))`);
   } catch (err) {
+    done();
     console.error(err.message);
   }
-});
+}
 
 client.initialize();

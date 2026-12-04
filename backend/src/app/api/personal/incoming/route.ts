@@ -15,6 +15,8 @@ const bodySchema = z.object({
   sender: z.string().trim().min(1).max(120),
   text: z.string().trim().min(1).max(4000),
   dedupeKey: z.string().trim().min(1).max(200),
+  // Recent chat for context only; it is not stored.
+  history: z.array(z.object({ fromMe: z.boolean(), text: z.string().max(1000) })).max(12).default([]),
 });
 
 const unique = (userId: string, dedupeKey: string) => ({ userId_dedupeKey: { userId, dedupeKey } });
@@ -31,7 +33,7 @@ export async function POST(request: Request) {
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-  const { sender, text, dedupeKey } = parsed.data;
+  const { sender, text, dedupeKey, history } = parsed.data;
 
   // Atomic dedupe: create first, rely on the unique constraint to catch duplicates.
   try {
@@ -68,7 +70,7 @@ export async function POST(request: Request) {
   });
 
   const system = buildSystemPrompt(s, notes.map((n) => n.text), contact as PromptContact);
-  const user = buildUserPrompt(text);
+  const user = buildUserPrompt(text, history);
 
   if (!(await takeAiQuota(userId))) {
     await prisma.incomingEvent.update({ where: unique(userId, dedupeKey), data: { status: "ignored" } });
