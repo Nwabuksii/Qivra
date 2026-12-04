@@ -3,14 +3,9 @@ generator client {
 }
 
 datasource db {
-<<<<<<< HEAD
   provider  = "postgresql"
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
-=======
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
->>>>>>> d285df0d4941a07ee27bd7dc1a8fdabc026dc03f
 }
 
 model User {
@@ -19,7 +14,6 @@ model User {
   updatedAt          DateTime              @updatedAt
   email              String?               @unique
   googleId           String?               @unique
-<<<<<<< HEAD
   onboardedAt        DateTime? // set when the user finishes onboarding and gives consent
   personalization    PersonalizationSettings?
   drafts             Draft[]
@@ -27,9 +21,6 @@ model User {
   contacts           Contact[]
   incomingEvents     IncomingEvent[]
   aiUses             AiUse[]
-=======
-  personalization    PersonalizationSettings?
->>>>>>> d285df0d4941a07ee27bd7dc1a8fdabc026dc03f
 }
 
 model PersonalizationSettings {
@@ -61,7 +52,6 @@ model LoginCode {
   attempts  Int      @default(0)
   createdAt DateTime @default(now())
 }
-<<<<<<< HEAD
 
 model Draft {
   id        String    @id @default(cuid())
@@ -128,5 +118,3 @@ model AiUse {
 
   @@index([userId, createdAt])
 }
-=======
->>>>>>> d285df0d4941a07ee27bd7dc1a8fdabc026dc03f

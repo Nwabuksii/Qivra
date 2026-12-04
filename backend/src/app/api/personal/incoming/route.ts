@@ -51,19 +51,23 @@ export async function POST(request: Request) {
   // Safety gate: never reply automatically unless the user explicitly enabled it.
   const settings = await prisma.personalizationSettings.findUnique({ where: { userId } });
   const s = settings ?? defaultSettings;
-  if (!s.autoReplyEnabled || s.defaultReplyMode === "paused") {
+  if (!s.autoReplyEnabled || s.defaultReplyMode !== "automatic") {
     await prisma.incomingEvent.update({ where: unique(userId, dedupeKey), data: { status: "ignored" } });
     return NextResponse.json({ ignored: true, reason: "auto_reply_disabled" });
   }
 
   // Best-effort match by display name; the personal channel has no stable contact id.
   const contact = await prisma.contact.findFirst({ where: { userId, name: sender } });
+  if (!contact) {
+    await prisma.incomingEvent.update({ where: unique(userId, dedupeKey), data: { status: "ignored" } });
+    return NextResponse.json({ ignored: true, reason: "unknown_contact" });
+  }
 
   const notes = await prisma.styleNote.findMany({
     where: { userId }, orderBy: { createdAt: "asc" }, take: 20, select: { text: true },
   });
 
-  const system = buildSystemPrompt(s, notes.map((n) => n.text), (contact as PromptContact) ?? null);
+  const system = buildSystemPrompt(s, notes.map((n) => n.text), contact as PromptContact);
   const user = buildUserPrompt(text);
 
   if (!(await takeAiQuota(userId))) {
@@ -85,5 +89,5 @@ export async function POST(request: Request) {
   }
 
   await prisma.incomingEvent.update({ where: unique(userId, dedupeKey), data: { reply, status: "replied" } });
-  return NextResponse.json({ reply, contactId: contact?.id ?? null });
+  return NextResponse.json({ reply, contactId: contact.id });
 }

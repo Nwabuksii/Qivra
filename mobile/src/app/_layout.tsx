@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import {
   InstrumentSans_400Regular,
   InstrumentSans_500Medium,
@@ -56,23 +55,6 @@ export default function TabLayout() {
       <ToastProvider>
         <Shell />
       </ToastProvider>
-=======
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
-
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
->>>>>>> d285df0d4941a07ee27bd7dc1a8fdabc026dc03f
     </ThemeProvider>
   );
 }

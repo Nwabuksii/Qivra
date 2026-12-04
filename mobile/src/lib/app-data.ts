@@ -236,6 +236,7 @@ export function useAppData() {
         body: JSON.stringify({
           ...server,
           autoReplyEnabled: autoReply,
+          defaultReplyMode: autoReply ? 'automatic' : 'draft_only',
           emojiLevel: emojis ? 'some' : 'none',
           useSlang: slang,
           useAbbreviations: slang,

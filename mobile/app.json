@@ -1,10 +1,6 @@
 {
   "expo": {
-<<<<<<< HEAD
     "name": "VeloceQivra",
-=======
-    "name": "mobile",
->>>>>>> d285df0d4941a07ee27bd7dc1a8fdabc026dc03f
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -16,11 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-<<<<<<< HEAD
         "backgroundColor": "#5146E5",
-=======
-        "backgroundColor": "#E6F4FE",
->>>>>>> d285df0d4941a07ee27bd7dc1a8fdabc026dc03f
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -36,18 +28,12 @@
       [
         "expo-splash-screen",
         {
-<<<<<<< HEAD
           "backgroundColor": "#F3F0E9",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120,
           "dark": {
             "backgroundColor": "#141312"
           }
-=======
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
->>>>>>> d285df0d4941a07ee27bd7dc1a8fdabc026dc03f
         }
       ],
       "expo-secure-store",

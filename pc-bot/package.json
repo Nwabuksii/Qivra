@@ -1,0 +1,11 @@
+{
+  "name": "veloceqivra-pc-bot",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file=.env bot.js"
+  },
+  "dependencies": {
+    "qrcode-terminal": "^0.12.0",
+    "whatsapp-web.js": "^1.26.0"
+  }
+}

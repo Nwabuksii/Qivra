@@ -27,16 +27,16 @@ export default function HomeTab({ data, go }: { data: AppData; go: (t: Tab) => v
         <StatusCardTop
           title="AI assistant"
           subtitle="Personal messaging mode"
-          badge={autoReply ? 'Demo on' : 'Paused'}
+          badge={autoReply ? 'On' : 'Paused'}
           badgeAccent={autoReply}
         />
-        <CardDesc>{autoReply ? 'Demo enabled. No messages are being sent.' : 'You are in control. Automatic replies are off.'}</CardDesc>
+        <CardDesc>{autoReply ? 'On. Save in Personalize to apply.' : 'Off. Save in Personalize to apply.'}</CardDesc>
         <DividerLine />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
           <Text style={{ fontFamily: FONTS.sansSemiBold, fontSize: 13, color: c.text }}>Automatic replies</Text>
           <Switch value={autoReply} onValueChange={setAutoReply} label="Automatic replies" />
         </View>
-        <Muted small style={{ marginTop: 10 }}>Prototype switch only — WhatsApp is not connected.</Muted>
+        <Muted small style={{ marginTop: 10 }}>Replies are sent only while the PC bot is running.</Muted>
       </Card>
 
       <SectionHead title="Make it sound like you" right={<LinkText onPress={() => go('Personalize')}>Customize →</LinkText>} />

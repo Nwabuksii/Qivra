@@ -4,11 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-<<<<<<< HEAD
     "build": "prisma generate && next build",
-=======
-    "build": "next build",
->>>>>>> d285df0d4941a07ee27bd7dc1a8fdabc026dc03f
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
